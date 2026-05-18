@@ -45,13 +45,20 @@ export default function Home() {
               </p>
             </div>
             
-            <div className="flex flex-col sm:flex-row gap-4 mt-2">
-              <button className="bg-indigo-600 text-white px-8 py-4 rounded-full font-bold shadow-xl shadow-indigo-200 hover:bg-indigo-700 hover:scale-105 transition-all">
-                Get Started
-              </button>
-              <button className="bg-white text-slate-900 border border-slate-200 px-8 py-4 rounded-full font-bold hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
-                Watch Demo
-              </button>
+            <div className="mt-8 max-w-md">
+              <div className="relative flex items-center">
+                <input 
+                  type="email" 
+                  placeholder="Your institution email" 
+                  className="w-full h-16 pl-6 pr-36 rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all text-slate-900 font-medium placeholder:text-slate-400"
+                />
+                <button className="absolute right-2 h-12 px-8 bg-indigo-600 text-white rounded-full font-bold text-sm hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase tracking-wide">
+                  Register
+                </button>
+              </div>
+              <p className="mt-4 text-xs text-slate-400 font-medium px-6">
+                Join 1,200+ Institutions. No credit card required.
+              </p>
             </div>
           </motion.div>
 
