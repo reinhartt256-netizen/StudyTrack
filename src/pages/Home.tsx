@@ -23,7 +23,7 @@ export default function Home() {
             </div>
             
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] text-slate-900 tracking-tight">
-              Capture Your <br/> <span className="text-indigo-600 italic">Academic</span> Journey.
+              Capture Your <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-700 italic pb-1">Academic</span> Journey.
             </h1>
             
             <p className="text-lg text-slate-600 max-w-[480px] leading-relaxed">

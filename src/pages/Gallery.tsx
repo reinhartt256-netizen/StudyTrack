@@ -23,7 +23,7 @@ export default function Gallery() {
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full border border-indigo-100 w-fit mb-6">
               <span className="text-[10px] font-bold uppercase tracking-widest">Our Gallery</span>
             </div>
-            <h1 className="text-5xl md:text-6xl font-black text-slate-900 mb-6 tracking-tight">Showcasing <span className="text-indigo-600">Growth</span></h1>
+            <h1 className="text-5xl md:text-6xl font-black text-slate-900 mb-6 tracking-tight">Showcasing <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-700 italic">Growth</span></h1>
             <p className="text-slate-500 text-lg leading-relaxed">
               Visualizing the transformation of education. See how institutions around the world leverage StudyTrack to foster excellence and collaboration.
             </p>

@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ------------------------------------------------------------------------
+    // GLOBALS & HELPERS
+    // ------------------------------------------------------------------------
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // ------------------------------------------------------------------------
+    // USER ROLES & PERMISSIONS
+    // ------------------------------------------------------------------------
+    
+    function getUser(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function userRole(uid) {
+      return getUser(uid).role;
+    }
+
+    function userInstitution(uid) {
+      return getUser(uid).institutionId;
+    }
+
+    // ------------------------------------------------------------------------
+    // SCHEMAS (isValid helpers)
+    // ------------------------------------------------------------------------
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'institutionId'])
+        && data.keys().size() <= 6
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 200
+        && data.role in ['teacher', 'student', 'parent', 'admin']
+        && isValidId(data.institutionId);
+    }
+
+    function isValidInstitution(data) {
+      return data.keys().hasAll(['name', 'email'])
+        && data.keys().size() <= 4
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.email is string && data.email.size() <= 200;
+    }
+
+    function isValidClass(data) {
+      return data.keys().hasAll(['name', 'institutionId', 'teacherId'])
+        && data.keys().size() <= 5
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && isValidId(data.institutionId)
+        && isValidId(data.teacherId);
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['classId', 'title', 'deadline', 'creatorId'])
+        && data.keys().size() <= 6
+        && isValidId(data.classId)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.deadline is timestamp
+        && isValidId(data.creatorId);
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll(['taskId', 'studentId', 'content', 'submittedAt'])
+        && data.keys().size() <= 6
+        && isValidId(data.taskId)
+        && isValidId(data.studentId)
+        && data.content is string && data.content.size() <= 10000
+        && data.submittedAt == request.time;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['classId', 'studentId', 'date', 'status'])
+        && data.keys().size() <= 5
+        && isValidId(data.classId)
+        && isValidId(data.studentId)
+        && data.date is string
+        && data.status in ['present', 'absent', 'late', 'excused'];
+    }
+
+    // ------------------------------------------------------------------------
+    // COLLECTIONS
+    // ------------------------------------------------------------------------
+
+    // USERS
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || userInstitution(request.auth.uid) == existing().institutionId);
+      allow list: if isSignedIn() && resource.data.institutionId == userInstitution(request.auth.uid);
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming());
+      allow update: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming()) 
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL']);
+    }
+
+    // INSTITUTIONS
+    match /institutions/{institutionId} {
+      allow get: if isSignedIn() && (userInstitution(request.auth.uid) == institutionId);
+      allow create: if isSignedIn() && isValidInstitution(incoming()) && isValidId(institutionId);
+      // Restricted updates: usually handled by an admin or special process
+      allow update: if false; 
+    }
+
+    // CLASSES
+    match /classes/{classId} {
+      allow read: if isSignedIn() && (userInstitution(request.auth.uid) == existing().institutionId);
+      allow create: if isSignedIn() && userRole(request.auth.uid) == 'admin' && isValidClass(incoming());
+      allow update: if isSignedIn() && (userRole(request.auth.uid) == 'admin' || existing().teacherId == request.auth.uid)
+        && isValidClass(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'students']);
+    }
+
+    // TASKS
+    match /classes/{classId}/tasks/{taskId} {
+      function canReadClass(cId) {
+        return userInstitution(request.auth.uid) == get(/databases/$(database)/documents/classes/$(cId)).data.institutionId;
+      }
+      allow read: if isSignedIn() && canReadClass(classId);
+      allow create: if isSignedIn() && userRole(request.auth.uid) == 'teacher' && isValidTask(incoming());
+      allow update: if isSignedIn() && incoming().creatorId == request.auth.uid && isValidTask(incoming());
+    }
+
+    // SUBMISSIONS
+    match /classes/{classId}/tasks/{taskId}/submissions/{submissionId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == existing().studentId || 
+        userRole(request.auth.uid) == 'teacher'
+      );
+      allow create: if isSignedIn() && userRole(request.auth.uid) == 'student' && isValidSubmission(incoming());
+      allow update: if isSignedIn() && (
+        (request.auth.uid == existing().studentId && isValidSubmission(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'submittedAt'])) ||
+        (userRole(request.auth.uid) == 'teacher' && incoming().diff(existing()).affectedKeys().hasOnly(['grade', 'feedback']))
+      );
+    }
+
+    // ATTENDANCE
+    match /classes/{classId}/attendance/{attendanceId} {
+      allow read: if isSignedIn() && (
+        userInstitution(request.auth.uid) == get(/databases/$(database)/documents/classes/$(classId)).data.institutionId
+      );
+      allow create: if isSignedIn() && userRole(request.auth.uid) == 'teacher' && isValidAttendance(incoming());
+      allow update: if isSignedIn() && userRole(request.auth.uid) == 'teacher' && isValidAttendance(incoming());
+    }
+  }
+}

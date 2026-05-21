@@ -16,7 +16,7 @@ export default function About() {
               <span className="text-[10px] font-bold uppercase tracking-widest">Our Story</span>
             </div>
             <h1 className="text-5xl md:text-6xl font-black text-slate-900 mb-8 tracking-tight leading-none">
-              Empowering the <br/> <span className="text-indigo-600 italic">Next Generation</span>
+              Empowering the <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-700 italic pb-1">Next Generation</span>
             </h1>
             <p className="text-slate-600 text-lg leading-relaxed mb-6">
               StudyTrack was born out of a simple observation: educational institutions were struggling with fragmented data and manual processes that slowed down student development.

@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "Institution": {
+      "title": "Institution",
+      "description": "Educational institution registered on StudyTrack.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Legal name of the institution." },
+        "email": { "type": "string", "format": "email", "description": "Primary contact email." },
+        "address": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile for teachers, students, or parents.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["teacher", "student", "parent", "admin"] },
+        "institutionId": { "type": "string" },
+        "photoURL": { "type": "string" }
+      },
+      "required": ["uid", "email", "role", "institutionId"]
+    },
+    "Class": {
+      "title": "Class",
+      "description": "A digital classroom within an institution.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "institutionId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "students": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "institutionId", "teacherId"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "An assignment or study task created for a class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "creatorId": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "closed"] }
+      },
+      "required": ["classId", "title", "deadline", "creatorId"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student work submitted for a specific task.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "content": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "grade": { "type": "integer" },
+        "feedback": { "type": "string" }
+      },
+      "required": ["taskId", "studentId", "content", "submittedAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily attendance records for students in a class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["present", "absent", "late", "excused"] },
+        "markedBy": { "type": "string" }
+      },
+      "required": ["classId", "studentId", "date", "status"]
+    }
+  },
+  "firestore": {
+    "/institutions/{institutionId}": {
+      "schema": "Institution",
+      "description": "Root collection for institutions."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Global user profiles."
+    },
+    "/classes/{classId}": {
+      "schema": "Class",
+      "description": "Digital classrooms."
+    },
+    "/classes/{classId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Tasks associated with a specific class."
+    },
+    "/classes/{classId}/tasks/{taskId}/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Student submissions for a task."
+    },
+    "/classes/{classId}/attendance/{attendanceId}": {
+      "schema": "Attendance",
+      "description": "Attendance logs for a class."
+    }
+  }
+}
