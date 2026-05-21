@@ -53,12 +53,12 @@ export default function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-4">
-          <button className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">
+          <Link to="/dashboard" className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">
             Sign In
-          </button>
-          <button className="px-5 py-2 text-sm font-bold bg-indigo-600 text-white rounded-full shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition-all active:scale-95">
-            Get Started
-          </button>
+          </Link>
+          <Link to="/dashboard" className="px-5 py-2 text-sm font-bold bg-indigo-600 text-white rounded-full shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition-all active:scale-95 text-center flex items-center justify-center">
+            Mulai / Get Started
+          </Link>
         </div>
 
         {/* Mobile Toggle */}
@@ -93,9 +93,13 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              <button className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold mt-2">
-                Get Started
-              </button>
+              <Link 
+                to="/dashboard" 
+                className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold mt-2 text-center block"
+                onClick={() => setIsOpen(false)}
+              >
+                Mulai / Get Started
+              </Link>
             </div>
           </motion.div>
         )}

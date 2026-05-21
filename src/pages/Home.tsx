@@ -1,10 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { FEATURES } from '../constants';
 import * as LucideIcons from 'lucide-react';
 import { ArrowRight, Star, Users, School, CheckCircle2, GraduationCap } from 'lucide-react';
 
 export default function Home() {
+  const navigate = useNavigate();
+  const [emailInput, setEmailInput] = useState('');
+
+  const handleRegister = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailInput) return;
+    localStorage.setItem('registered_email', emailInput);
+    navigate('/dashboard');
+  };
+
   return (
     <div className="w-full flex-grow flex flex-col h-full bg-slate-50">
       {/* Main Hero Section */}
@@ -45,21 +56,24 @@ export default function Home() {
               </p>
             </div>
             
-            <div className="mt-8 max-w-md">
+            <form onSubmit={handleRegister} className="mt-8 max-w-md w-full">
               <div className="relative flex items-center">
                 <input 
                   type="email" 
-                  placeholder="Your institution email" 
-                  className="w-full h-16 pl-6 pr-36 rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all text-slate-900 font-medium placeholder:text-slate-400"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="Email institusi Anda / Institutional Email" 
+                  className="w-full h-16 pl-6 pr-32 rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all text-slate-900 font-medium placeholder:text-slate-400 text-sm"
+                  required
                 />
-                <button className="absolute right-2 h-12 px-8 bg-indigo-600 text-white rounded-full font-bold text-sm hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase tracking-wide">
-                  Register
+                <button type="submit" className="absolute right-2 h-12 px-6 bg-indigo-600 text-white rounded-full font-bold text-xs hover:bg-indigo-700 transition-all shadow-md shadow-indigo-200 uppercase tracking-widest whitespace-nowrap">
+                  DAFTAR
                 </button>
               </div>
               <p className="mt-4 text-xs text-slate-400 font-medium px-6">
                 Join 1,200+ Institutions. No credit card required.
               </p>
-            </div>
+            </form>
           </motion.div>
 
           {/* Feature Bento Preview */}
